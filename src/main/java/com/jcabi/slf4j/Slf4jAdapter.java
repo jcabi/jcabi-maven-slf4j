@@ -240,7 +240,19 @@ public final class Slf4jAdapter extends LegacyAbstractLogger {
     @Override
     public void handleNormalizedLoggingCall(final Level level, final Marker marker,
         final String msg, final Object[] arguments, final Throwable throwable) {
-        throw new UnsupportedOperationException("we should not reach this point ever");
+        final String text = MessageFormatter.arrayFormat(msg, arguments, throwable)
+            .getMessage();
+        if (level == Level.TRACE) {
+            this.trace(text, throwable);
+        } else if (level == Level.DEBUG) {
+            this.debug(text, throwable);
+        } else if (level == Level.INFO) {
+            this.info(text, throwable);
+        } else if (level == Level.WARN) {
+            this.warn(text, throwable);
+        } else {
+            this.error(text, throwable);
+        }
     }
 
     private static FormattingTuple format(final String format, final Object arg) {
